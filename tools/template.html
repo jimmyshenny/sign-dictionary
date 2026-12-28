@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的手語詞典</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="自己練台灣手語用的詞典和練習本。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: https://*.jw-cdn.org; connect-src 'self' https://uenqefwjvccnhbkjmmou.supabase.co https://*.jw-cdn.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#FEF5EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="手語詞典">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css?v={V}">
+</head>
+<body class="boot">
+<noscript>這個詞典需要開啟 JavaScript 才能使用。</noscript>
+<!--ICONS-->
+<main>
+  <!-- 登入 -->
+  <section id="v-login">
+    <div class="hero" data-mood="glad"><!--SCENE2--><div class="walker"><div id="lCat" class="cat" data-pose="sit" aria-hidden="true"></div></div></div>
+    <form id="lForm" class="card">
+      <h1>我的手語詞典</h1>
+      <p class="cap" id="lNote">用「傳道手帳」的同一組帳號密碼登入，登入一次就會記住。</p>
+      <label>Email<input id="lMail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>密碼<input id="lPw" type="password" autocomplete="current-password" required></label>
+      <button class="btn wide" id="lGo">登入</button>
+      <p id="lMsg" class="status bad" role="alert"></p>
+    </form>
+  </section>
+  <!-- 詞典 -->
+  <section id="v-list">
+    <div class="top">{{a:book}}<h1>我的手語詞典</h1><button class="icon" data-go="settings" aria-label="設定">{{gear}}</button></div>
+    <div id="tableMsg" class="card soft" hidden><p>還差一步：請先在 Supabase 執行手語詞典的 SQL，再重新打開這裡。</p></div>
+    <div class="cols">
+      <div id="week" hidden>
+        <div class="hero" id="hero" data-mood="idle">
+          <!--SCENE-->
+          <p id="bubble" class="bubble" role="status"></p>
+          <button id="ball" class="ball" aria-label="丟毛線球">{{a:yarn}}</button>
+          <div id="walker" class="walker"><button id="kitty" class="cat" data-pose="sit" aria-label="摸摸貓咪"></button><span id="drop" class="drop" hidden></span></div>
+        </div>
+        <div class="card stat">
+          <p class="cap" id="statDate"></p>
+          <h2>今日學習</h2>
+          <dl><div><dt>今日詞彙</dt><dd id="sAll"></dd></div><div><dt>已完成</dt><dd id="sDone"></dd></div><div><dt>待複習</dt><dd id="sDue"></dd></div></dl>
+          <div class="bar"><i id="sBar"></i></div>
+          <div class="feed"><div class="grow"><b id="kg"></b><p class="cap" id="feedNote"></p></div>
+            <button id="kib" class="food" aria-label="餵小魚餅乾">{{a:kib}}<span id="kibN"></span></button><button id="can" class="food" aria-label="餵罐罐">{{a:can}}<span id="canN"></span></button></div>
+        </div>
+        <button id="dueBar" class="linkbar" hidden>{{a:cards}}<span class="two"><b id="dueBarT"></b><span class="cap">隔一段時間再比一次，比較不會忘</span></span>{{right}}</button>
+        <div id="days" class="days" role="group" aria-label="選一天"></div>
+        <div id="need" class="card soft" hidden><p id="needText"></p><label class="btn" for="weekFile">選影片</label></div>
+        <p id="weekMsg" class="status" role="status"></p>
+        <h2 id="dayTitle"></h2>
+        <p id="dayNote" class="cap" hidden></p>
+        <ul id="today" class="cards"></ul>
+      </div>
+      <div>
+        <div class="head"><h2>全部詞彙</h2><span class="count" id="total"></span><button id="addOpen" aria-expanded="false">{{plus}}新增詞彙</button></div>
+        <form id="addForm" class="row" hidden><input id="newWord" maxlength="30" placeholder="詞彙名稱" aria-label="詞彙名稱" autocomplete="off"><button class="btn">新增</button></form>
+        <div class="search">{{search}}<input id="q" type="search" placeholder="搜尋詞彙或筆記" aria-label="搜尋詞彙或筆記" autocomplete="off"></div>
+        <div id="cats" class="days" role="group" aria-label="分類"></div>
+        <ul id="list" class="rows card"></ul>
+        <p id="none" class="cap" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 影片練習 -->
+  <section id="v-word" hidden>
+    <div class="top"><button class="icon" id="back" aria-label="返回">{{back}}</button><div class="grow"><h1><button id="titleBtn" class="titleb" aria-expanded="false" aria-label="修改詞彙名稱"><span id="wTitle"></span>{{edit}}</button></h1><p class="cap" id="wRef"></p></div><select id="wState" class="st" aria-label="學習狀態"><option value="0">尚未學習</option><option value="1">學習中</option><option value="2">已掌握</option></select><button class="icon" id="fav" aria-label="收藏">{{star}}</button></div>
+    <div id="titleBox" class="card soft" hidden>
+      <form id="titleForm" class="row wrap"><input id="titleIn" maxlength="30" aria-label="詞彙名稱" autocomplete="off" enterkeyhint="done"><button class="btn">儲存</button><button type="button" id="titleNo">取消</button></form>
+      <p id="titleMsg" class="status bad" role="alert"></p>
+      <h3>這個詞還有別的意思？</h3><p class="cap">比法不同，就分成兩個詞，例如「機會（時間）」和「機會（工作）」。兩個會自動連在「不同比法」。</p>
+      <form id="senseForm" class="row wrap"><input id="senseIn" maxlength="30" aria-label="另一個意思的詞彙名稱" autocomplete="off"><button>新增另一個意思</button></form>
+      <p id="senseMsg" class="status bad" role="alert"></p>
+    </div>
+    <div class="days" id="clips" role="group" aria-label="影片片段"></div>
+    <div id="addClip" class="card soft" hidden>
+      <h2>加一個片段</h2><p class="cap">比法一樣、只是出現在別的地方，就加片段，同一支影片的另一段也可以。如果比法不一樣，請用下面「相關的詞」的「不同比法」。</p>
+      <div class="form"><label>選哪一支影片<select id="clipFrom"></select></label><div class="row wrap end"><label class="like" for="clipFile">{{plus}}用自己的影片</label><button id="clipCancel" type="button">取消</button></div></div>
+    </div>
+    <div id="moveClip" class="card soft" hidden>
+      <h2>把這個片段放到別的詞</h2><p class="cap">影片、開始和結束時間、來源和連結會一起過去。筆記不會動。</p>
+      <div class="row wrap"><input id="moveTo" list="wordList" maxlength="30" placeholder="要放到哪個詞？沒有的會自動新增" aria-label="要放到哪個詞" autocomplete="off"><button id="moveGo" class="btn">移過去</button><button id="copyGo">複製過去，這裡也留著</button><button id="moveCancel">取消</button></div>
+      <p id="moveMsg" class="status" role="status"></p>
+    </div>
+    <div id="player" hidden>
+      <div class="screen" id="screen">
+        <div class="pic"><video id="video" playsinline muted preload="auto"></video></div>
+        <div class="ctl">
+          <button id="play" aria-label="播放">{{play}}</button>
+          <button id="rew" aria-label="倒轉 1 秒">{{rew}}</button>
+          <button id="fwd" aria-label="快轉 1 秒">{{fwd}}</button>
+          <span id="time"></span>
+          <div class="seek"><i id="segMark"></i><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="影片進度"></div>
+          <button id="mute" aria-label="開啟聲音">{{mute}}</button>
+          <button id="full" aria-label="全螢幕">{{full}}</button>
+        </div>
+      </div>
+      <div class="tools">
+        <button id="loop" aria-pressed="true">{{loop}}循環播放</button>
+        <button id="speed" aria-pressed="false">{{speed}}<span id="speedT">速度 1 倍</span></button>
+        <button id="flip" aria-pressed="false">{{flip}}左右鏡像</button>
+      </div>
+      <div class="days steps2" id="stepsV" role="group" aria-label="只看哪一步" hidden></div>
+    </div>
+    <div id="noVideo" class="card soft" hidden><p id="noText"></p><div class="form"><label>選哪一支影片<select id="wkNew"></select></label><div class="row wrap end"><label class="like" for="file">{{plus}}用自己的影片</label></div></div></div>
+    <p id="vMsg" class="status" role="status"></p>
+    <div class="acts"><button id="learn" class="btn learnb">{{check}}<span id="learnT">標記為已學會</span></button><div class="pn"><button class="prevw" hidden>{{left}}<span></span></button><button class="nextw" hidden><span></span>{{right}}</button></div></div>
+    <p class="cap" id="nextRev" hidden></p>
+    <div class="cols">
+      <div class="card" id="segCard">
+        <h2>{{a:film}}設定練習片段</h2>
+        <p class="cap" id="segHint"></p>
+        <div class="dual"><div class="track"><i id="dualFill"></i></div><input id="rStart" type="range" step="0.1" aria-label="拖動開始時間"><input id="rEnd" type="range" step="0.1" aria-label="拖動結束時間"></div>
+        <div class="marks">
+          <div><p>開始 <b id="tStart"></b> 秒</p><div class="row"><button data-n="start,-0.1" aria-label="開始提早 0.1 秒">{{minus}}</button><button data-now="start">設為目前</button><button data-n="start,0.1" aria-label="開始延後 0.1 秒">{{plus}}</button></div></div>
+          <div><p>結束 <b id="tEnd"></b> 秒</p><div class="row"><button data-n="end,-0.1" aria-label="結束提早 0.1 秒">{{minus}}</button><button data-now="end">設為目前</button><button data-n="end,0.1" aria-label="結束延後 0.1 秒">{{plus}}</button></div></div>
+        </div>
+        <div id="cutBox" hidden><h3>每一步從哪裡開始</h3><p class="cap" id="cutTip" role="status">播到換下一步的地方，按「設為目前」。設好以後，影片下面就能只看其中一步。</p><div class="marks" id="cuts"></div></div>
+        <button id="saveSeg" class="wide">儲存練習片段</button>
+      </div>
+      <div class="card">
+        <div class="head"><h2>{{a:pen}}我的學習筆記</h2><a id="dict" class="like" target="_blank" rel="noopener noreferrer">{{search}}查辭典</a></div>
+        <p class="cap">「查辭典」會打開台灣手語線上辭典。如果畫面是空的，就是沒有收錄這個詞。</p>
+        <div class="days steps2" id="stepsN" role="group" aria-label="拆解，選要記哪一步" hidden></div>
+        <div id="splitBox" class="split"><button id="splitOpen" class="mini" type="button" aria-expanded="false">{{split}}拆成幾步</button><p class="cap" id="splitTip">一個詞由幾個手語組成時，可以一步一步記，例如：守時＝時間、一樣。</p>
+          <form id="splitForm" hidden><label class="nl" for="splitIn" id="splitT"></label><div class="row wrap"><input id="splitIn" maxlength="60" placeholder="例如：時間、一樣" autocomplete="off"><button class="btn" id="splitGo"></button><button type="button" id="splitNo">取消</button></div><p class="cap">用頓號、逗號或空格分開。</p></form></div>
+        <div id="stepBox" class="stepbox" hidden>
+          <div class="row"><input id="stName" maxlength="12" aria-label="這一步的名稱" autocomplete="off"><button type="button" class="icon" id="stL" aria-label="往前移一步">{{left}}</button><button type="button" class="icon" id="stR" aria-label="往後移一步">{{right}}</button><button type="button" id="stDel" class="danger">刪除這一步</button></div>
+          <p id="stMsg" class="cap" role="status"></p><div id="stUse"></div>
+        </div>
+        <div class="nf" id="nf"><span class="nh"></span><b class="nh">左手</b><b class="nh">右手</b><span class="nk">{{a:shape}}手形</span><div class="pk"><button type="button" class="pics" data-pick="shapeL" aria-label="選手形，左手"></button><textarea id="p-shapeL" rows="1" maxlength="300" placeholder="也可以自己寫" aria-label="手形，左手"></textarea></div><div class="pk"><button type="button" class="pics" data-pick="shape" aria-label="選手形，右手"></button><textarea id="p-shape" rows="1" maxlength="300" placeholder="也可以自己寫" aria-label="手形，右手"></textarea></div><span class="nk">{{a:place}}位置</span><div class="pk"><button type="button" class="pics" data-pick="placeL" aria-label="選位置，左手"></button><textarea id="p-placeL" rows="1" maxlength="300" placeholder="也可以自己寫" aria-label="位置，左手"></textarea></div><div class="pk"><button type="button" class="pics" data-pick="place" aria-label="選位置，右手"></button><textarea id="p-place" rows="1" maxlength="300" placeholder="也可以自己寫" aria-label="位置，右手"></textarea></div><span class="nk">{{a:move}}動作</span><textarea id="p-moveL" rows="1" maxlength="300" placeholder="一樣就不用寫" aria-label="動作，左手"></textarea><textarea id="p-move" rows="1" maxlength="300" placeholder="往哪裡動？幾次？" aria-label="動作，右手"></textarea><span class="nk">{{a:palm}}手掌方向</span><textarea id="p-palmL" rows="1" maxlength="300" placeholder="一樣就不用寫" aria-label="手掌方向，左手"></textarea><textarea id="p-palm" rows="1" maxlength="300" placeholder="掌心朝哪裡？" aria-label="手掌方向，右手"></textarea><label class="nk" for="p-face">{{a:face}}表情和身體</label><textarea id="p-face" class="both" rows="1" maxlength="300" placeholder="眉毛、嘴巴、身體？"></textarea></div>
+        <button id="swapLR" class="mini">{{swap}}左右內容對調</button>
+        <label class="nl" for="note" id="noteT">其他筆記</label>
+        <textarea id="note" rows="4" maxlength="500" placeholder="老師提醒的地方、容易搞混的地方……"></textarea>
+        <h3>相關的詞</h3>
+        <div id="rel"></div>
+        <form id="relForm" class="rform"><select id="relT" aria-label="關係"><option value="var">不同比法</option><option value="like">手語相似</option><option value="syn">近義詞</option><option value="ant">相反詞</option></select><input id="relN" maxlength="30" list="wordList" placeholder="輸入一個詞" aria-label="相關的詞" autocomplete="off"><datalist id="wordList"></datalist><button>加入</button></form>
+        <p class="cap" id="relHint"></p>
+        <div class="acts last"><button class="btn learnb">{{check}}<span>標記為已學會</span></button><div class="pn"><button class="prevw" hidden>{{left}}<span></span></button><button class="nextw" hidden><span></span>{{right}}</button></div></div>
+      </div>
+    </div>
+    <details class="card"><summary>詞彙資料與影片{{right}}</summary>
+      <h3>這個詞</h3>
+      <div class="form">
+        <label>詞彙名稱<input id="name" maxlength="30" autocomplete="off"></label><p id="nameMsg" class="status bad span" role="status"></p>
+        <label>分類（可以不填）<input id="cat" maxlength="12" placeholder="點下面的，或自己取一個" autocomplete="off"></label>
+        <div class="span"><p class="cap">分類是用來篩選的：在詞典點「傳道」，就只看傳道用得到的詞。</p><div id="catPick" class="row wrap"></div></div>
+      </div>
+      <h3>目前的片段</h3>
+      <div class="form">
+        <label>影片來源<input id="ref" maxlength="60" placeholder="例如：守望台 10 月第 5 段" autocomplete="off"></label>
+        <label>影片網頁連結<input id="link" type="url" maxlength="400" placeholder="貼上 jw.org 的網址" autocomplete="off"></label>
+        <label class="span">換一支影片<select id="reuse"></select></label>
+        <div class="row wrap span"><a id="open" class="like" target="_blank" rel="noopener noreferrer" hidden>打開影片網頁</a><label class="like" for="file">用自己的影片</label><button id="delClip" class="danger">刪除這個片段</button></div>
+      </div>
+      <button id="del" class="danger">刪除這個詞</button>
+    </details>
+  </section>
+
+  <!-- 每日學習 -->
+  <section id="v-daily" hidden>
+    <div class="top">{{a:cal}}<h1>每日學習</h1><span class="cap" id="dDate"></span><span class="peek" data-peek></span></div>
+    <div class="cols">
+      <div>
+        <button id="meetBar" class="linkbar" hidden>{{a:film}}<span class="two"><b>聚會前，先看這週的影片</b><span class="cap" id="meetN"></span></span>{{right}}</button>
+        <div class="card" id="dueCard" hidden><div class="head"><h2>先複習</h2><span class="count" id="dueN"></span></div><p id="dueNames"></p><button id="dueGo" class="btn wide">{{loop}}開始複習</button></div>
+        <div class="card"><div class="head"><h2>今天的詞</h2><span class="count" id="dDone"></span></div><div class="bar"><i id="dBar"></i></div><p id="dNote" class="cap" hidden></p><ul id="dToday" class="tasks"></ul>
+          <div class="head more"><h3>今天多學的詞</h3><span class="count" id="dMoreN"></span><button id="moreOpen" aria-expanded="false">{{plus}}多學一個</button></div>
+          <form id="moreForm" class="row" hidden><input id="moreWord" list="moreList" maxlength="30" placeholder="選一個還沒學的，或輸入新的詞" aria-label="要多學的詞" autocomplete="off"><datalist id="moreList"></datalist><button class="btn">加入</button></form>
+          <ul id="dMore" class="tasks"></ul><button id="dStart" class="btn wide">開始練習</button></div>
+      </div>
+      <div class="card">
+        <div class="head"><button class="icon" id="wPrev" aria-label="上一週">{{left}}</button><h2 class="mid" id="wkTitle"></h2><button class="icon" id="wNext" aria-label="下一週">{{right}}</button></div>
+        <ul id="wkDays" class="wk"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 複習 -->
+  <section id="v-review" hidden>
+    <div class="top">{{a:cards}}<h1>複習</h1><span class="peek" data-peek></span></div>
+    <div class="levels" id="rLevels" role="group" aria-label="學習狀態"></div>
+    <div class="days" id="rTabs" role="group" aria-label="複習分類"></div>
+    <button id="goFilm" class="linkbar" hidden>{{a:film}}<span class="two"><b>看整支影片</b><span class="cap" id="goFilmN"></span></span>{{right}}</button>
+    <button id="rStart2" class="btn wide" hidden></button>
+    <ul id="rList" class="cards rev"></ul>
+    <p id="rNone" class="card cap" hidden></p>
+  </section>
+
+  <!-- 練習卡 -->
+  <section id="v-card" hidden>
+    <div class="top"><button class="icon" id="cBack" aria-label="結束練習">{{back}}</button><h1 id="cTitle"></h1><span class="count" id="left"></span></div>
+    <div class="seg" role="group" aria-label="練習方式"><button id="mSign">{{text}}看中文，比手語</button><button id="mMean">{{hand}}看手語，猜意思</button></div>
+    <div id="card" class="card" hidden>
+      <span class="big sm" id="cPic">{{a:film}}</span><p id="ask" class="ask"></p>
+      <p id="prompt" class="prompt"></p>
+      <div class="pic" id="rPic"><video id="rVideo" playsinline muted loop preload="auto"></video></div>
+      <div class="rtools"><button id="rSpeed" aria-pressed="false">{{speed}}<span>速度 1 倍</span></button><button id="rFlip" aria-pressed="false">{{flip}}左右鏡像</button></div><button id="swap" class="wide" hidden></button><div id="rSigns" class="signs" hidden></div><p id="rNote"></p>
+      <button id="reveal" class="btn wide"></button>
+      <div id="grade" class="row" hidden><button data-g="0">還不熟</button><button data-g="1" class="btn">會了</button></div>
+    </div>
+    <p class="tally" id="tally"><span>{{check}}已完成 <b id="nDone"></b></span><span>{{clock}}待練習 <b id="nLeft"></b></span></p>
+    <div id="done" class="card" hidden><span class="party"><span id="catDone" class="cat" data-mood="glad"></span>{{a:cup}}</span><p id="doneText"></p><p id="prize" class="cap" hidden>{{a:can}}每練完一輪，或看完一支整支影片，有一個罐罐；一天最多 3 個</p><button id="again" class="wide">再練一次</button></div>
+  </section>
+
+  <!-- 整支影片 -->
+  <section id="v-whole" hidden>
+    <div class="top"><button class="icon" id="fBack" aria-label="返回">{{back}}</button><div class="grow"><h1>看整支影片</h1><p class="cap" id="fName"></p></div></div>
+    <div class="days" id="films" role="group" aria-label="選影片"></div>
+    <div id="fPlayer" hidden>
+      <div class="screen" id="fScreen">
+        <div class="pic"><video id="fVideo" playsinline muted preload="auto"></video></div>
+        <div class="litbar" id="fLit" role="status"></div>
+        <div class="ctl">
+          <button id="fPlay" aria-label="播放">{{play}}</button>
+          <button id="fRew" aria-label="倒轉 5 秒">{{rew}}</button>
+          <button id="fFwd" aria-label="快轉 5 秒">{{fwd}}</button>
+          <span id="fTime"></span>
+          <div class="seek"><div id="fMarks"></div><input id="fSeek" type="range" min="0" max="1" step="0.1" value="0" aria-label="影片進度"></div>
+        </div>
+      </div>
+      <div class="tools">
+        <button id="fGuess" aria-pressed="false">{{hand}}先猜再看</button>
+        <button id="fSpeed" aria-pressed="false">{{speed}}<span>速度 1 倍</span></button>
+        <button id="fFlip" aria-pressed="false">{{flip}}左右鏡像</button>
+      </div>
+    </div>
+    <div id="fNeed" class="card soft" hidden><p id="fNeedT"></p><label class="btn" for="weekFile">選影片</label></div>
+    <p id="fMsg" class="status" role="status"></p>
+    <div class="card"><div class="head"><h2>學過的詞</h2><span class="count" id="fSeen"></span></div><p class="cap" id="fHint"></p><ul id="fList" class="flist"></ul><p class="cap" id="fMore" hidden></p></div>
+  </section>
+
+  <!-- 學習紀錄 -->
+  <section id="v-record" hidden>
+    <div class="top">{{a:chart}}<h1>學習紀錄</h1><span class="peek" data-peek></span></div>
+    <div class="card nums"><dl><div><dt>累積詞彙</dt><dd id="nAll"></dd></div><div><dt>已掌握</dt><dd id="nOk"></dd></div><div><dt>完成率</dt><dd id="nRate"></dd></div></dl><p class="cap" id="nNote"></p></div>
+    <div class="cols">
+      <div class="card"><div class="head"><h2>本週</h2><span class="count" id="wkN"></span></div><div id="wkBars" class="bars"></div><p class="cap" id="todayN"></p></div>
+      <div class="card"><div class="head"><button class="icon" id="mPrev" aria-label="上個月">{{left}}</button><h2 class="mid" id="moTitle"></h2><button class="icon" id="mNext" aria-label="下個月">{{right}}</button></div><div id="mo" class="mo"></div><p class="cap" id="moN"></p></div>
+    </div>
+  </section>
+
+  <!-- 練習技巧 -->
+  <section id="v-tips" hidden>
+    <div class="top">{{a:bulb}}<h1>練習技巧</h1><span class="peek" data-peek></span></div>
+    <div class="cols">
+      <div>
+        <div class="card">
+          <h2>手語的五個要素</h2>
+          <p>一個手語由手形、位置、動作、手掌方向組成，改掉其中一個，意思就可能不同，所以常說「四大要素」。再加上表情和身體，就是五個。</p>
+          <ul class="five">
+            <li><b>{{a:shape}}手形</b><p>手指怎麼伸、怎麼彎。</p><p>「請」和「中午」的位置、動作、方向都一樣，只差在手形。</p></li>
+            <li><b>{{a:place}}位置</b><p>手放在哪裡，從頭頂到腰部。</p><p>用身體當尺：對著眉心、下巴還是胸口？</p></li>
+            <li><b>{{a:move}}動作</b><p>往哪裡動、多用力、重複幾次。</p><p>「爸爸打弟弟」的「打」方向反過來，就變成「弟弟打爸爸」。</p></li>
+            <li><b>{{a:palm}}手掌方向</b><p>掌心和指尖朝哪裡。</p><p>最容易忽略，看的時候特別留意掌心。</p></li>
+            <li><b>{{a:face}}表情和身體</b><p>眉毛、臉頰、點頭搖頭、身體前傾。</p><p>疑問句可以抬眉或側頭；「要」這個詞要鼓起臉頰。</p></li>
+          </ul>
+        </div>
+        <div class="card" id="lr">
+          <h2>{{a:lr}}左邊還是右邊？</h2>
+          <p>先分清楚是在問<strong>哪一隻手</strong>，還是<strong>放在哪一邊</strong>。</p>
+          <h3>哪一隻手？</h3>
+          <ul class="tip">
+            <li><b>做動作的，用慣用手</b>另一隻手不動，當底或當位置。慣用右手，就右手動、左手當底；慣用左手的人整個對調。</li>
+            <li><b>兩隻手都在動</b>不用分左右，兩手通常比一樣的手形和動作。</li>
+          </ul>
+          <h3>放在哪一邊？照順序問自己</h3>
+          <ol class="steps">
+            <li><b>真的有方向嗎？</b>有的話照實際的位置比，例如房子在路的右邊。</li>
+            <li><b>有兩個人或兩件事嗎？</b>一個放左、一個放右，不要疊在一起。哪個放哪邊通常沒有規定，選好就好。</li>
+            <li><b>前面放過了嗎？</b>放過就固定。之後再提到他，要指回同一邊，換邊會變成另一個人。</li>
+            <li><b>是誰對誰做？</b>從做的人那邊開始，往對方那邊結束。「我給你」從自己往對方；「你給他」從對方往旁邊的他。</li>
+          </ol>
+          <h3>容易搞混的</h3>
+          <ul class="tip">
+            <li><b>時間看前後，不看左右</b>以肩膀為準，往前是未來，往後是過去。</li>
+            <li><b>影片裡的左右是反的</b>他的右手會出現在畫面左邊。先看他用的是不是慣用手，再打開鏡像跟著比。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>先注意哪一個？</h2>
+          <p>一項研究觀察聽人學英國手語 11 週，最容易比錯的依序是：<strong>手形、動作、手掌方向、位置</strong>。所以對照影片時，先看手形。</p>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>{{a:film}}用影片練一個詞</h2>
+          <ol class="steps">
+            <li><b>先看整段</b>關掉循環播一次，看表情，抓前後的意思。</li>
+            <li><b>循環那一小段，放慢到 0.5 倍</b>一次只看一個要素：第一輪看手形，第二輪看動作，再看方向和位置。</li>
+            <li><b>打開鏡像，跟著比</b>像照鏡子一樣，他的手在哪一邊，你就用那一邊的手。</li>
+            <li><b>關掉鏡像再比一次</b>面對面聊天時看到的就是這個方向。</li>
+            <li><b>不看影片自己比</b>比完再播放，對一下哪裡不一樣，寫進筆記。</li>
+            <li><b>放回整段</b>確認這個詞在句子裡怎麼接。</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>{{a:star}}比得更清楚的小技巧</h2>
+          <ul class="tip">
+            <li><b>看臉，不要盯著手</b>研究發現，看手語的人八成以上的時間都看著對方的臉，手用餘光看。</li>
+            <li><b>兩隻手都在動？先看是不是一樣</b>雙手都動的時候，手形、位置和動作通常相同，記一隻手就好。</li>
+            <li><b>表情和手一起練</b>不要等手練熟了才加表情，表情本來就是詞的一部分。</li>
+            <li><b>照鏡子，或用手機錄下來</b>過一陣子再看，看自己能不能看懂自己在比什麼。</li>
+            <li><b>找人一起用</b>跟先生或會眾裡的聾人聊天時，把聲音關掉，只用手語。</li>
+            <li><b>分幾天練</b>每天幾分鐘，隔幾天再複習，比一次練很久容易記住。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>{{a:book}}同一個詞，為什麼每次不太一樣？</h2>
+          <p>有些動詞會跟著「誰對誰」改變方向；人和地方也會先放在空間的某個位置，後面的手勢再指向那裡。另外，南部和北部有些詞的打法不同，每個人也有自己的習慣。</p>
+          <p>所以把同一個詞的不同片段放在一起看，很有幫助。想看單獨的打法，可以查<a href="https://twtsl.ccu.edu.tw/" target="_blank" rel="noopener noreferrer">台灣手語線上辭典</a>，每個詞都有影片和文字說明。</p>
+        </div>
+        <details class="card"><summary>參考資料{{right}}</summary><ul class="src">
+          <li><a href="https://www.mirrormedia.mg/story/20200820cul007" target="_blank" rel="noopener noreferrer">鏡週刊：手語的四種單位與表情</a></li>
+          <li><a href="https://www.thenewslens.com/article/155283" target="_blank" rel="noopener noreferrer">關鍵評論網：戴浩一談台灣手語</a></li>
+          <li><a href="https://ah.lib.nccu.edu.tw/bitstream/140.119/33360/8/55500408.pdf" target="_blank" rel="noopener noreferrer">政治大學論文：手語結構與非手勢訊息</a></li>
+          <li><a href="https://www.cambridge.org/core/product/51FFFC3016DC611EA8CC58AF6C534C86/core-reader" target="_blank" rel="noopener noreferrer">美國語言學會期刊（2026）：手語用空間位置分清楚誰是誰</a></li>
+          <li><a href="https://research.birmingham.ac.uk/en/publications/phonological-development-in-hearing-learners-of-a-sign-language-t/" target="_blank" rel="noopener noreferrer">Ortega 與 Morgan（2015）：聽人學英國手語的錯誤</a></li>
+          <li><a href="https://research.birmingham.ac.uk/en/publications/eye-gaze-during-comprehension-of-american-sign-language-by-native/" target="_blank" rel="noopener noreferrer">Emmorey 等（2009）：看美國手語時眼睛看哪裡</a></li>
+          <li><a href="https://lifeprint.com/asl101/pages-layout/hints.htm" target="_blank" rel="noopener noreferrer">Lifeprint：手語練習建議</a></li>
+          <li>練習步驟、「分幾天練」和「左邊還是右邊」的提問順序，是依照資料和這個 App 的功能整理的建議。左右的細節，請以先生和會眾裡聾人的比法為準。</li>
+        </ul></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="v-settings" hidden>
+    <div class="top"><button class="icon" data-go="list" aria-label="返回詞典">{{back}}</button><h1>設定</h1></div>
+    <div class="cols">
+      <div>
+        <div class="card"><h2>帳號和同步</h2><p id="sync"></p><p class="cap" id="who"></p><button id="signOut">登出</button></div>
+        <div class="card"><h2>影片</h2><p>聚會手冊的影片會直接從 jw.org 播放，不用下載，也不用選檔案。</p>
+          <h3>沒有網路也想練</h3><p class="cap">先在有網路的時候存起來。<span id="vTotal"></span></p><ul id="vids" class="rows"></ul><p id="vidMsg" class="status" role="status"></p>
+          <label class="like" for="weekFile">{{plus}}加入自己的影片</label><p class="cap">存起來的影片只留在這台裝置，不會同步。</p></div>
+      </div>
+      <div class="card"><h2>備份與還原</h2><p class="cap">包含詞彙、筆記、練習片段和學習紀錄，不含影片檔。</p><button id="copy" class="wide">複製備份文字</button><label>貼上備份文字來還原<textarea id="paste" rows="4"></textarea></label><button id="restore">還原</button><p id="bMsg" class="status" role="status"></p></div>
+    </div>
+  </section>
+</main>
+<input id="weekFile" type="file" accept="video/*" multiple class="sr" tabindex="-1" aria-label="選影片">
+<input id="file" type="file" accept="video/*" class="sr" tabindex="-1" aria-label="選這個詞的影片">
+<input id="clipFile" type="file" accept="video/*" class="sr" tabindex="-1" aria-label="選要加入的影片">
+<dialog id="picker" aria-labelledby="pkTitle"><div class="pkbar"><h2 id="pkTitle"></h2><button id="pkClear">清除</button><button id="pkOk" class="btn">完成</button></div>
+<p class="cap" id="pkHint"></p><div id="pkList"></div><p class="cap">分類參考<a id="pkSrc" target="_blank" rel="noopener noreferrer">台灣手語線上辭典</a>（中正大學），圖是重新畫的。找不到的手形，可以在筆記裡自己寫。</p></dialog>
+<nav><div class="lane" id="lane" aria-hidden="true" hidden><div id="mini" class="mini-cat cat" data-pose="sit" data-mood="idle"></div></div><button data-v="list">{{book}}詞典</button><button data-v="daily">{{cal}}每日學習</button><button data-v="review">{{redo}}複習<span id="due"></span></button><button data-v="record">{{chart}}學習紀錄</button><button data-v="tips">{{bulb}}練習技巧</button></nav>
+<script src="config.js?v={V}"></script>
+<script src="jw.js?v={V}"></script>
+<script src="cloud.js?v={V}"></script>
+<script src="signs.js?v={V}"></script>
+<script src="cat.js?v={V}"></script>
+<script src="app.js?v={V}"></script>
+</body>
+</html>
